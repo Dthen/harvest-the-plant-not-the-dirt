@@ -1,0 +1,28 @@
+--- BYOHPlanterSoilScript.psc
++++ BYOHPlanterSoilScript.psc
+@@ -44,6 +44,25 @@
+ 
+   Event OnActivate(ObjectReference TriggerRef)
+     If TriggerRef == Game.getPlayer() as ObjectReference
++      ; Standing harvests the crop; sneaking keeps the stock management menu.
++      Actor player = TriggerRef as Actor
++      If !player.IsSneaking()
++        BYOHPlanterContainerScript planter = PlanterContainer as BYOHPlanterContainerScript
++        If planter
++          ObjectReference crop = planter.plantedFloraRef
++          If crop
++            Form cropBase = crop.GetBaseObject()
++            If (cropBase as TreeObject) || (cropBase as Flora)
++              If !crop.IsHarvested() && !crop.IsDisabled() && !crop.IsActivationBlocked()
++                ; Preserve native yield and the crop's normal activation events.
++                crop.Activate(player, False)
++              EndIf
++              ; A second press on a spent crop must not open the clear menu.
++              Return
++            EndIf
++          EndIf
++        EndIf
++      EndIf
+       clearPlanterChoice = planterClearMessage.show(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+       If clearPlanterChoice == 1
+         (PlanterContainer as byohplantercontainerscript).plantedFloraRef.delete()

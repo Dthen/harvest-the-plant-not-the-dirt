@@ -1,0 +1,26 @@
+--- ccVSVSSE004_PlanterSoilScript.psc
++++ ccVSVSSE004_PlanterSoilScript.psc
+@@ -46,6 +46,23 @@
+ 
+   Event OnActivate(ObjectReference TriggerRef)
+     If TriggerRef == Game.GetPlayer() as ObjectReference
++      ; Standing harvests the crop; sneaking keeps the stock management menu.
++      Actor player = TriggerRef as Actor
++      If !player.IsSneaking()
++        If PlanterContainer
++          ObjectReference crop = PlanterContainer.myPlantedFloraRef
++          If crop
++            Form cropBase = crop.GetBaseObject()
++            If (cropBase as TreeObject) || (cropBase as Flora)
++              If !crop.IsHarvested() && !crop.IsDisabled() && !crop.IsActivationBlocked()
++                crop.Activate(player, False)
++              EndIf
++              ; A second press on a spent crop must not open the clear menu.
++              Return
++            EndIf
++          EndIf
++        EndIf
++      EndIf
+       Int clearPlanterChoice = msgClearPlanter.show(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+       If clearPlanterChoice == 1
+         PlanterContainer.myPlantedFloraRef.Delete()
